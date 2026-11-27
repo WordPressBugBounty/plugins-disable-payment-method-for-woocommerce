@@ -56,7 +56,13 @@ class Pi_dpmw_Apply_order_fees{
             }
 
             $payment_method = $order->get_payment_method();
-            
+
+            $request_key = isset( $_GET['key'] ) ? wc_clean( wp_unslash( $_GET['key'] ) ) : '';
+
+            if ( ! $this->user_can_pay_order( $order, $request_key ) ) {
+                return; // Silent: no key, no nonce, no hint that the order exists.
+            }
+                        
             wp_enqueue_script( 'dpmw-woocommerce-order-pay', plugin_dir_url( __FILE__ ) . 'js/order-pay-fees.js', array( 'jquery' ), '1.0.0', false );
 
             wp_localize_script(
@@ -70,6 +76,11 @@ class Pi_dpmw_Apply_order_fees{
                 )
             );
         }
+    }
+
+    private function user_can_pay_order( $order, $request_key ) {
+        return is_string( $request_key ) && '' !== $request_key
+        && hash_equals( $order->get_order_key(), $request_key );
     }
 
     /**
@@ -90,7 +101,11 @@ class Pi_dpmw_Apply_order_fees{
 
         $payment_method       = isset( $_POST['payment_method'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_method'] ) ) : ''; 
 
-        $payment_method_title = isset( $_POST['payment_method_title'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_method_title'] ) ) : '';
+        $gateways = WC()->payment_gateways->get_available_payment_gateways();
+        if ( ! isset( $gateways[ $payment_method ] ) ) {
+            wp_die( '-1', '', array( 'response' => 403 ) );
+        }
+        $payment_method_title = $gateways[ $payment_method ]->get_title();
 
         $order = wc_get_order( $order_id );
 
@@ -109,7 +124,11 @@ class Pi_dpmw_Apply_order_fees{
         $has_key  = ! empty( $order_key ) && hash_equals( $order->get_order_key(), $order_key );
 
         if ( ! $is_owner && ! $has_key && ! current_user_can( 'manage_woocommerce' ) ) {
-            wp_die( -1, 403 );
+            wp_die( '-1', '', array( 'response' => 403 ) );
+        }
+
+        if ( ! $order->needs_payment() ) {
+            wp_die( '-1', '', array( 'response' => 403 ) );
         }
 
         $add_fees = [];

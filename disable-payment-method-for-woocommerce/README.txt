@@ -2,8 +2,8 @@
 Contributors: rajeshsingh520
 Tags: payment processing fees, cash on delivery, cod, smart cod, WooCommerce partial payment, cod fees 
 Requires at least: 4.0.1
-Tested up to: 7.1
-Stable tag: 1.1.10.13
+Tested up to: 7.2
+Stable tag: 1.1.10.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -289,6 +289,11 @@ Yes, you can charge WooCommerce payment processing fees based on the order total
 
 
 == Changelog ==
+
+= 1.1.10.14 =
+* Tested for WC 11.3
+* Tested for WP 7.2
+* Security fix: Orderkey issue fixed (issue found by sungbyeongchan)
 
 = 1.1.10.13 =
 * [fixed] Partial payment option applied even when it is disabled (Issue discovered by Eusebio Yu)
